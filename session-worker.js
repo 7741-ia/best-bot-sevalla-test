@@ -254,6 +254,7 @@ async function startXeonBotInc() {
     startingConnection = true
     try {
         let { version, isLatest } = await fetchLatestBaileysVersion()
+        console.log('[pairing] version WhatsApp Web:', version.join('.'), '| navigateur annoncé: macOS Safari')
         const authDirectory = getWhatsAppAuthDirectory({ cwd: __dirname })
         const { state, saveCreds } = await useMultiFileAuthState(authDirectory)
         let pairingPhoneNumber = ''
@@ -274,7 +275,7 @@ async function startXeonBotInc() {
             version,
             logger: pino({ level: 'silent' }),
             printQRInTerminal: !pairingCode,
-            browser: Browsers.ubuntu('Chrome'),
+            browser: Browsers.macOS('Safari'),
             auth: {
                 creds: state.creds,
                 keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "fatal" }).child({ level: "fatal" })),
@@ -330,10 +331,9 @@ async function startXeonBotInc() {
                     console.log(chalk.red('Impossible d’obtenir le code d’appairage. Vérifie ton numéro puis réessaie.'))
                 } finally {
                     pairingRequestInFlight = false
-                    if (!state.creds.registered && activeSocket === XeonBotInc) {
-                        pairingRefreshTimer = setTimeout(() => { void requestPairingCode() }, PAIRING_REFRESH_MS)
-                        pairingRefreshTimer.unref?.()
-                    }
+                    // Pas de rafraîchissement automatique : régénérer un code
+                    // invalide celui que l'utilisateur est en train de saisir
+                    // et WhatsApp rejette ensuite la reconnexion en 401.
                 }
             }
             void requestPairingCode()

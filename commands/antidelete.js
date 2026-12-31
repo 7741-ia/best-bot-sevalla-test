@@ -6,6 +6,7 @@ const isOwnerOrSudo = require('../lib/isOwner');
 const { formatRdcDate } = require('../lib/time');
 const { jidVariants } = require('./viewonce');
 const { cleanupStatusMedia } = require('../lib/statusMediaCleanup');
+const { envMb } = require('../lib/diskCaps');
 const { unwrapMessageContent } = require('../lib/waMessage');
 const { migrateStatusArchive } = require('../lib/statusArchiveMigration');
 
@@ -59,7 +60,11 @@ ensureJsonFile(CONFIG_PATH, { enabled: false });
 ensureJsonFile(STATUS_ARCHIVE_PATH, { entries: [] });
 
 function cleanTempFolderIfLarge() {
-    const result = cleanupStatusMedia(TEMP_MEDIA_DIR, STATUS_ARCHIVE_PATH);
+    const statusMediaCap = envMb('STATUS_MEDIA_MAX_MB', 200);
+    const result = cleanupStatusMedia(TEMP_MEDIA_DIR, STATUS_ARCHIVE_PATH, {
+        highWaterBytes: statusMediaCap,
+        targetBytes: Math.floor(statusMediaCap * 0.9)
+    });
     if (result.skipped) {
         console.warn('[antidelete] Nettoyage temp ignoré pour préserver les médias archivés.');
     } else if (result.deletedFiles) {

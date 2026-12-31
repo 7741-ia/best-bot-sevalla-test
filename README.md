@@ -231,3 +231,43 @@ Copyright (c) 2024 Professor. All rights reserved.
 This project contains code from various open source projects:
 - Baileys (MIT License)
 - Other libraries as listed in package.json
+
+---
+
+## 🪶 Profil petit hébergeur (gratuit / limité)
+
+Pour tester sur une offre gratuite à ~512 Mo de RAM et petit disque
+(ex. Railway avec volume persistant) :
+
+```env
+MAX_SESSIONS=2
+SESSION_NODE_HEAP_MB=128
+MULTISESSION_DATA_DIR=/data
+TEMP_DIR_MAX_MB=100
+STATUS_MEDIA_MAX_MB=200
+DISABLE_HEAVY_FFMPEG=true
+```
+
+- `MULTISESSION_DATA_DIR` doit pointer sur le **volume persistant** de
+  l'hébergeur, sinon les sessions WhatsApp sont perdues à chaque redéploiement.
+- `TEMP_DIR_MAX_MB` plafonne `temp/` + `tmp/` (purge automatique des plus
+  anciens fichiers, vérifiée toutes les 15 minutes).
+- `STATUS_MEDIA_MAX_MB` plafonne les médias de statuts archivés par session.
+- `DISABLE_HEAVY_FFMPEG=true` désactive `.sticker`, `.attp` et `.igs`
+  (grosses conversions ffmpeg) pour économiser RAM/CPU.
+- Commandes utiles : `.health` (propriétaire : uptime, RAM, disque, sessions)
+  et `.shop` (envoie le lien de la vitrine, configurable via `SHOP_URL`).
+
+### Docker
+
+```sh
+docker build -t best-king-bot .
+docker run --env-file .env -p 8080:8080 -v bestbot-data:/data best-king-bot
+```
+
+L'image inclut ffmpeg, tourne en utilisateur non-root et expose un
+healthcheck sur `/healthz`. Elle ne déclare pas d'instruction `VOLUME`
+(Railway la refuse) : sur Railway, attacher un Railway Volume monté sur
+`/data` ; en Docker local, monter un volume avec `-v bestbot-data:/data`
+comme ci-dessus. Le port écouté est `process.env.PORT` (défaut 8080),
+donc le `PORT` injecté par Railway est respecté.
