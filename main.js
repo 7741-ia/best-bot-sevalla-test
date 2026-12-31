@@ -95,6 +95,9 @@ const { complimentCommand } = require('./commands/compliment');
 const { lyricsCommand } = require('./commands/lyrics');
 const { clearCommand } = require('./commands/clear');
 const pingCommand = require('./commands/ping');
+const healthCommand = require('./commands/health');
+const shopCommand = require('./commands/shop');
+const { heavyFfmpegDisabled, HEAVY_FFMPEG_MESSAGE } = require('./lib/heavyFeatures');
 const aliveCommand = require('./commands/alive');
 const blurCommand = require('./commands/img-blur');
 const { welcomeCommand, handleJoinEvent } = require('./commands/welcome');
@@ -551,6 +554,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 commandExecuted = true;
                 break;
             case userMessage === '.sticker' || userMessage === '.s':
+                if (heavyFfmpegDisabled()) { await sock.sendMessage(chatId, { text: HEAVY_FFMPEG_MESSAGE }, { quoted: message }); break; }
                 await stickerCommand(sock, chatId, message);
                 commandExecuted = true;
                 break;
@@ -629,6 +633,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 await deleteCommand(sock, chatId, message, senderId);
                 break;
             case userMessage.startsWith('.attp'):
+                if (heavyFfmpegDisabled()) { await sock.sendMessage(chatId, { text: HEAVY_FFMPEG_MESSAGE }, { quoted: message }); break; }
                 await attpCommand(sock, chatId, message);
                 break;
 
@@ -1006,6 +1011,14 @@ async function handleMessages(sock, messageUpdate, printLog) {
             case userMessage === '.alive':
                 await aliveCommand(sock, chatId, message);
                 break;
+            case userMessage === '.health':
+                await healthCommand(sock, chatId, message);
+                commandExecuted = true;
+                break;
+            case userMessage === '.shop' || userMessage === '.boutique' || userMessage === '.catalogue':
+                await shopCommand(sock, chatId, message);
+                commandExecuted = true;
+                break;
             case userMessage.startsWith('.mention '):
                 {
                     const args = userMessage.split(' ').slice(1).join(' ');
@@ -1258,6 +1271,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 await igsCommand(sock, chatId, message, true);
                 break;
             case userMessage.startsWith('.igs'):
+                if (heavyFfmpegDisabled()) { await sock.sendMessage(chatId, { text: HEAVY_FFMPEG_MESSAGE }, { quoted: message }); break; }
                 await igsCommand(sock, chatId, message, false);
                 break;
             case userMessage.startsWith('.fb') || userMessage.startsWith('.facebook'):
