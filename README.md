@@ -266,4 +266,8 @@ docker run --env-file .env -p 8080:8080 -v bestbot-data:/data best-king-bot
 ```
 
 L'image inclut ffmpeg, tourne en utilisateur non-root et expose un
-healthcheck sur `/healthz`.
+healthcheck sur `/healthz`. Elle ne déclare pas d'instruction `VOLUME`
+(Railway la refuse) : sur Railway, attacher un Railway Volume monté sur
+`/data` ; en Docker local, monter un volume avec `-v bestbot-data:/data`
+comme ci-dessus. Le port écouté est `process.env.PORT` (défaut 8080),
+donc le `PORT` injecté par Railway est respecté.
